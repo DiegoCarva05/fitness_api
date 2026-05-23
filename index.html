@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>💪 Fitness Routine API</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:       #080e10;
+  --bg2:      #0d1a1e;
+  --bg3:      #112028;
+  --border:   #1a3a46;
+  --green:    #00c853;
+  --green2:   #00e676;
+  --green-d:  #004d20;
+  --green-dim:#1a3a2a;
+  --teal:     #00bcd4;
+  --teal-d:   #006064;
+  --orange:   #ff6d00;
+  --orange-d: #3d1a00;
+  --text:     #c8dde4;
+  --text-dim: #4a7a88;
+  --white:    #eafbff;
+  --red:      #c0392b;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:15px;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(0,200,83,0.07) 0%,transparent 60%);pointer-events:none;z-index:0;}
+
+/* HEADER */
+header{position:relative;text-align:center;padding:40px 20px 28px;border-bottom:1px solid var(--border);z-index:1;}
+header::after{content:'';position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:260px;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent);}
+h1{font-family:'Rajdhani',sans-serif;font-size:clamp(26px,5vw,48px);font-weight:700;color:var(--white);letter-spacing:2px;line-height:1.1;}
+h1 span{color:var(--green2);}
+.subtitle{margin-top:8px;color:var(--text-dim);font-size:14px;font-weight:300;}
+.status-badge{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:5px 16px;border:1px solid var(--border);border-radius:20px;background:rgba(13,26,30,0.8);font-size:12px;letter-spacing:1px;font-family:'Rajdhani',sans-serif;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* TABS */
+.tabs{display:flex;gap:4px;padding:20px 20px 0;max-width:1200px;margin:0 auto;position:relative;z-index:1;}
+.tab{padding:10px 22px;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;border:1px solid var(--border);border-bottom:none;border-radius:4px 4px 0 0;cursor:pointer;background:var(--bg2);color:var(--text-dim);transition:all .2s;}
+.tab:hover{color:var(--text);}
+.tab.active{background:var(--bg3);color:var(--green2);border-color:var(--green-d);}
+
+/* CONTAINER */
+.container{max-width:1200px;margin:0 auto;padding:0 20px 32px;position:relative;z-index:1;}
+.tab-content{display:none;background:var(--bg3);border:1px solid var(--border);border-radius:0 4px 4px 4px;padding:24px;border-top-color:var(--green-d);}
+.tab-content.active{display:block;}
+
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:760px){.grid2{grid-template-columns:1fr;}}
+
+/* PANEL */
+.panel{background:rgba(8,14,16,.7);border:1px solid var(--border);border-radius:4px;overflow:hidden;position:relative;}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--green),transparent);}
+.panel-hd{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:rgba(0,200,83,.05);}
+.panel-icon{font-size:18px;}
+.panel-title{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--teal);}
+.panel-body{padding:20px;}
+
+/* FORMS */
+label{display:block;font-size:11px;font-family:'Rajdhani',sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);margin-bottom:4px;}
+input,select,textarea{width:100%;padding:9px 12px;background:rgba(5,10,12,.8);border:1px solid var(--border);border-radius:3px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 2px rgba(0,200,83,.1);}
+textarea{resize:vertical;min-height:60px;}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.fr.t3{grid-template-columns:1fr 1fr 1fr;}
+.fr.f1{grid-template-columns:1fr;}
+.stat-title{font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:2px;color:var(--orange);text-transform:uppercase;margin:12px 0 8px;padding-bottom:4px;border-bottom:1px solid rgba(255,109,0,.15);}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:14px 0;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;width:100%;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;border:none;border-radius:3px;cursor:pointer;transition:all .2s;margin-top:12px;}
+.btn-green{background:linear-gradient(135deg,#004d20,#003015);color:var(--green2);border:1px solid var(--green-d);box-shadow:0 4px 15px rgba(0,200,83,.15);}
+.btn-green:hover{background:linear-gradient(135deg,var(--green),#004d20);color:#000;box-shadow:0 4px 20px rgba(0,200,83,.4);transform:translateY(-1px);}
+.btn-teal{background:linear-gradient(135deg,#006064,#003a3d);color:#80deea;border:1px solid var(--teal-d);}
+.btn-teal:hover{background:linear-gradient(135deg,var(--teal),#006064);color:#000;transform:translateY(-1px);}
+.btn-orange{background:linear-gradient(135deg,#3d1a00,#2a1000);color:#ffab40;border:1px solid #5d2a00;box-shadow:0 4px 20px rgba(255,109,0,.2);}
+.btn-orange:hover{background:linear-gradient(135deg,var(--orange),#3d1a00);color:#000;box-shadow:0 4px 30px rgba(255,109,0,.45);transform:translateY(-2px);}
+.btn-red{background:rgba(139,26,26,.2);color:#e88080;border:1px solid #5a1010;margin-top:6px;}
+.btn-red:hover{background:rgba(192,57,43,.3);transform:translateY(-1px);}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;}
+
+/* CARDS */
+.card-list{display:flex;flex-direction:column;gap:8px;margin-top:4px;}
+.card{background:rgba(5,10,12,.6);border:1px solid var(--border);border-radius:3px;padding:12px 14px;display:flex;align-items:flex-start;gap:10px;position:relative;overflow:hidden;transition:border-color .2s,background .2s;}
+.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--green-d);transition:background .2s;}
+.card:hover{border-color:var(--green);background:rgba(0,200,83,.05);}
+.card:hover::before{background:var(--green);}
+.card-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--green-d),#006030);border:1px solid var(--green-d);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.card-info{flex:1;min-width:0;}
+.card-name{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:var(--white);}
+.card-meta{font-size:12px;color:var(--text-dim);font-style:italic;}
+.pills{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;}
+.pill{font-size:10px;padding:2px 8px;background:rgba(0,200,83,.1);border:1px solid rgba(0,200,83,.2);border-radius:10px;color:var(--green2);font-family:'Rajdhani',sans-serif;letter-spacing:.5px;}
+.pill.orange{background:rgba(255,109,0,.1);border-color:rgba(255,109,0,.25);color:#ffab40;}
+.pill.teal{background:rgba(0,188,212,.1);border-color:rgba(0,188,212,.25);color:#80deea;}
+.card-actions{display:flex;gap:5px;margin-left:auto;}
+.icon-btn{width:28px;height:28px;background:rgba(13,26,30,.8);border:1px solid var(--border);border-radius:3px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .15s;color:var(--text-dim);}
+.icon-btn:hover.edit{border-color:var(--teal);color:var(--teal);}
+.icon-btn:hover.del{border-color:var(--red);color:#e88080;}
+
+/* COMPARE RESULT */
+.cmp-result{display:none;background:rgba(5,10,12,.9);border:1px solid var(--orange);border-radius:4px;padding:24px;text-align:center;position:relative;overflow:hidden;margin-top:18px;}
+.cmp-result::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--orange),transparent);}
+.cmp-result.show{display:block;animation:fadeIn .4s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.cmp-trophy{font-size:38px;margin-bottom:6px;}
+.cmp-label{font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;}
+.cmp-winner{font-family:'Rajdhani',sans-serif;font-size:30px;font-weight:700;color:#ffab40;text-shadow:0 0 20px rgba(255,109,0,.4);margin:6px 0;}
+.cmp-scores{display:flex;justify-content:center;gap:36px;margin:16px 0;}
+.sc-item{text-align:center;}
+.sc-lbl{font-size:11px;font-family:'Rajdhani',sans-serif;letter-spacing:1px;color:var(--text-dim);text-transform:uppercase;}
+.sc-val{font-size:26px;font-family:'Rajdhani',sans-serif;font-weight:700;}
+.sc-val.win{color:#ffab40;text-shadow:0 0 15px rgba(255,109,0,.3);}
+.sc-val.lose{color:var(--text-dim);}
+.cmp-summary{font-style:italic;color:var(--text);font-size:14px;line-height:1.7;max-width:580px;margin:0 auto;padding:14px;border-top:1px solid rgba(255,109,0,.15);}
+
+/* LOG */
+.log-box{background:rgba(2,5,6,.9);border:1px solid var(--border);border-radius:3px;padding:14px;font-family:'Courier New',monospace;font-size:12px;color:#4caf50;max-height:200px;overflow-y:auto;line-height:1.6;white-space:pre-wrap;word-break:break-all;margin-top:0;}
+.log-box:empty::before{content:'Esperando respuesta...';color:var(--text-dim);font-style:italic;}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:20px;padding:12px 20px;border-radius:4px;font-family:'Rajdhani',sans-serif;font-size:13px;letter-spacing:1px;border:1px solid;z-index:999;transform:translateY(60px);opacity:0;transition:all .3s;max-width:300px;}
+#toast.show{transform:translateY(0);opacity:1;}
+#toast.ok{background:rgba(0,50,20,.95);border-color:var(--green);color:var(--green2);}
+#toast.err{background:rgba(50,10,10,.95);border-color:var(--red);color:#e88080;}
+
+.empty{text-align:center;padding:28px;color:var(--text-dim);font-style:italic;}
+.empty-i{font-size:32px;opacity:.3;margin-bottom:8px;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+select option{background:var(--bg2);}
+.obj-badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.obj-badge{padding:5px 12px;border-radius:20px;font-size:12px;font-family:'Rajdhani',sans-serif;letter-spacing:1px;cursor:pointer;border:1px solid var(--border);background:var(--bg2);color:var(--text-dim);transition:all .2s;}
+.obj-badge:hover,.obj-badge.sel{background:var(--green-d);border-color:var(--green);color:var(--green2);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>💪 FITNESS <span>ROUTINE</span> API</h1>
+  <p class="subtitle">Gestión de Rutinas de Ejercicio & Recomendación Inteligente</p>
+  <div class="status-badge">
+    <span class="dot"></span>
+    <span id="srv-status">Conectando...</span>
+  </div>
+</header>
+
+<div style="max-width:1200px;margin:0 auto;">
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('ejercicios')">🏋️ Ejercicios</div>
+    <div class="tab" onclick="showTab('rutinas')">📋 Rutinas</div>
+    <div class="tab" onclick="showTab('comparar')">⚡ Comparar</div>
+    <div class="tab" onclick="showTab('log')">🖥️ Servidor</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ═══ TAB EJERCICIOS ═══ -->
+  <div class="tab-content active" id="tab-ejercicios">
+    <div class="grid2">
+      <!-- Formulario -->
+      <div class="panel">
+        <div class="panel-hd"><span class="panel-icon">➕</span><span class="panel-title" id="ej-form-title">Nuevo Ejercicio</span></div>
+        <div class="panel-body">
+          <input type="hidden" id="ej-id"/>
+          <div class="fr"><div><label>Nombre</label><input id="ej-nombre" placeholder="Ej: Sentadillas"/></div><div><label>Tipo</label><input id="ej-tipo" placeholder="Ej: Fuerza"/></div></div>
+          <div class="fr"><div><label>Duración (min)</label><input type="number" id="ej-dur" value="30" min="1"/></div><div><label>Calorías</label><input type="number" id="ej-cal" value="200" min="1"/></div></div>
+          <div class="fr f1"><div><label>Descripción</label><textarea id="ej-desc" placeholder="Descripción opcional..."></textarea></div></div>
+          <div class="stat-title">⚡ Estadísticas (1–10)</div>
+          <div class="fr t3">
+            <div><label>💪 Fuerza</label><input type="number" id="ej-fuerza" value="5" min="1" max="10"/></div>
+            <div><label>❤️ Cardio</label><input type="number" id="ej-cardio" value="5" min="1" max="10"/></div>
+            <div><label>🤸 Flexibilidad</label><input type="number" id="ej-flex" value="5" min="1" max="10"/></div>
+          </div>
+          <div class="fr f1"><div><label>🔥 Intensidad general (1–10)</label><input type="number" id="ej-int" value="5" min="1" max="10"/></div></div>
+          <button class="btn btn-green" onclick="guardarEjercicio()">✦ <span id="ej-btn-txt">Registrar Ejercicio</span></button>
+          <button class="btn btn-red" id="ej-cancel" onclick="cancelarEj()" style="display:none">✕ Cancelar</button>
+        </div>
+      </div>
+      <!-- Lista -->
+      <div class="panel">
+        <div class="panel-hd"><span class="panel-icon">📂</span><span class="panel-title">Ejercicios Registrados</span><span style="margin-left:auto;font-size:11px;color:var(--text-dim);font-family:'Rajdhani',sans-serif" id="ej-count"></span></div>
+        <div class="panel-body" style="padding:12px">
+          <div id="ej-list"><div class="empty"><div class="empty-i">🏋️</div>No hay ejercicios aún.</div></div>
+          <button class="btn btn-teal" onclick="loadEjercicios()" style="margin-top:14px">↻ Actualizar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ TAB RUTINAS ═══ -->
+  <div class="tab-content" id="tab-rutinas">
+    <div class="grid2">
+      <!-- Formulario rutina -->
+      <div class="panel">
+        <div class="panel-hd"><span class="panel-icon">📋</span><span class="panel-title" id="rt-form-title">Nueva Rutina</span></div>
+        <div class="panel-body">
+          <input type="hidden" id="rt-id"/>
+          <div class="fr"><div><label>Nombre de la rutina</label><input id="rt-nombre" placeholder="Ej: Rutina Fullbody"/></div><div><label>Días por semana</label><input type="number" id="rt-dias" value="3" min="1" max="7"/></div></div>
+          <div class="fr f1"><div><label>Objetivo principal</label>
+            <select id="rt-obj">
+              <option value="perder peso">Perder peso</option>
+              <option value="ganar músculo">Ganar músculo</option>
+              <option value="mejorar cardio">Mejorar cardio</option>
+              <option value="flexibilidad">Flexibilidad</option>
+              <option value="bienestar general" selected>Bienestar general</option>
+            </select>
+          </div></div>
+          <div class="fr f1"><div><label>Descripción</label><textarea id="rt-desc" placeholder="Descripción opcional..."></textarea></div></div>
+          <button class="btn btn-green" onclick="guardarRutina()">✦ <span id="rt-btn-txt">Crear Rutina</span></button>
+          <button class="btn btn-red" id="rt-cancel" onclick="cancelarRt()" style="display:none">✕ Cancelar</button>
+        </div>
+      </div>
+      <!-- Lista rutinas -->
+      <div class="panel">
+        <div class="panel-hd"><span class="panel-icon">📜</span><span class="panel-title">Rutinas Creadas</span><span style="margin-left:auto;font-size:11px;color:var(--text-dim);font-family:'Rajdhani',sans-serif" id="rt-count"></span></div>
+        <div class="panel-body" style="padding:12px">
+          <div id="rt-list"><div class="empty"><div class="empty-i">📋</div>No hay rutinas aún.</div></div>
+          <button class="btn btn-teal" onclick="loadRutinas()" style="margin-top:14px">↻ Actualizar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Agregar ejercicio a rutina -->
+    <div class="panel" style="margin-top:20px">
+      <div class="panel-hd"><span class="panel-icon">🔗</span><span class="panel-title">Agregar Ejercicio a Rutina</span></div>
+      <div class="panel-body">
+        <div class="fr">
+          <div><label>Rutina</label><select id="link-rutina"><option value="">— Selecciona rutina —</option></select></div>
+          <div><label>Ejercicio</label><select id="link-ej"><option value="">— Selecciona ejercicio —</option></select></div>
+        </div>
+        <button class="btn btn-teal" onclick="linkEjercicio()" style="margin-top:0">➕ Agregar a la Rutina</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ TAB COMPARAR ═══ -->
+  <div class="tab-content" id="tab-comparar">
+    <div class="panel">
+      <div class="panel-hd"><span class="panel-icon">⚡</span><span class="panel-title">Comparar Rutinas</span></div>
+      <div class="panel-body">
+        <div class="fr">
+          <div><label>Primera Rutina</label><select id="cmp-r1"><option value="">— Selecciona —</option></select></div>
+          <div><label>Segunda Rutina</label><select id="cmp-r2"><option value="">— Selecciona —</option></select></div>
+        </div>
+        <div class="divider"></div>
+        <label>Objetivo físico</label>
+        <div class="obj-badges">
+          <span class="obj-badge sel" data-obj="perder peso" onclick="selObj(this)">🔥 Perder peso</span>
+          <span class="obj-badge" data-obj="ganar músculo" onclick="selObj(this)">💪 Ganar músculo</span>
+          <span class="obj-badge" data-obj="mejorar cardio" onclick="selObj(this)">❤️ Mejorar cardio</span>
+          <span class="obj-badge" data-obj="flexibilidad" onclick="selObj(this)">🤸 Flexibilidad</span>
+          <span class="obj-badge" data-obj="bienestar general" onclick="selObj(this)">🌿 Bienestar general</span>
+        </div>
+        <input type="hidden" id="cmp-obj" value="perder peso"/>
+        <button class="btn btn-orange" onclick="comparar()">⚡ &nbsp; COMPARAR Y RECOMENDAR</button>
+        <div id="cmp-result" class="cmp-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ TAB LOG ═══ -->
+  <div class="tab-content" id="tab-log">
+    <div class="panel">
+      <div class="panel-hd"><span class="panel-icon">🖥️</span><span class="panel-title">Respuesta del Servidor</span>
+        <button onclick="document.getElementById('log').textContent=''" style="margin-left:auto;background:none;border:1px solid var(--border);color:var(--text-dim);padding:3px 10px;border-radius:3px;cursor:pointer;font-size:11px;font-family:'Rajdhani',sans-serif;">Limpiar</button>
+      </div>
+      <div class="panel-body" style="padding:12px"><div id="log" class="log-box"></div></div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<div id="toast"></div>
+
+<script>
+const API = 'http://127.0.0.1:8000';
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+function toast(msg,t='ok'){const el=document.getElementById('toast');el.textContent=msg;el.className=`show ${t}`;clearTimeout(el._t);el._t=setTimeout(()=>el.className='',3000);}
+function log(d){document.getElementById('log').textContent=JSON.stringify(d,null,2);}
+function showTab(n){document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+n).classList.add('active');document.querySelectorAll('.tab')[['ejercicios','rutinas','comparar','log'].indexOf(n)].classList.add('active');if(n==='rutinas'){loadRutinas();loadEjercicios();}if(n==='comparar')loadSelectsCmp();}
+function selObj(el){document.querySelectorAll('.obj-badge').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');document.getElementById('cmp-obj').value=el.dataset.obj;}
+function tipoEmoji(tipo=''){const t=tipo.toLowerCase();if(t.includes('fuerza'))return '💪';if(t.includes('cardio')||t.includes('aerob'))return '❤️';if(t.includes('flex')||t.includes('yoga'))return '🤸';if(t.includes('hiit'))return '⚡';if(t.includes('natac')||t.includes('swim'))return '🏊';if(t.includes('corr')||t.includes('run'))return '🏃';return '🏋️';}
+
+async function checkServer(){try{const r=await fetch(`${API}/ejercicios`);if(r.ok){document.getElementById('srv-status').textContent='Servidor activo — http://127.0.0.1:8000';}}catch(e){document.getElementById('srv-status').textContent='Servidor desconectado';document.querySelector('.dot').style.background='#e74c3c';}}
+
+// ── EJERCICIOS ─────────────────────────────────────────────────────────────
+async function loadEjercicios(){
+  try{const r=await fetch(`${API}/ejercicios`);const d=await r.json();log(d);
+    document.getElementById('ej-count').textContent=d.length?`${d.length} ejercicio${d.length>1?'s':''}` :'';
+    const el=document.getElementById('ej-list');
+    if(!d.length){el.innerHTML='<div class="empty"><div class="empty-i">🏋️</div>No hay ejercicios aún.</div>';return;}
+    el.innerHTML=d.map(e=>`<div class="card">
+      <div class="card-avatar">${tipoEmoji(e.tipo)}</div>
+      <div class="card-info">
+        <div class="card-name">${e.nombre}</div>
+        <div class="card-meta">${e.tipo} · ${e.duracion_min} min · ${e.calorias} kcal</div>
+        <div class="pills">
+          <span class="pill">💪 ${e.fuerza}</span><span class="pill">❤️ ${e.cardio}</span><span class="pill">🤸 ${e.flexibilidad}</span><span class="pill orange">🔥 ${e.intensidad}</span>
+        </div>
+      </div>
+      <div class="card-actions">
+        <div class="icon-btn edit" title="Editar" onclick='editEj(${JSON.stringify(e).replace(/"/g,"&quot;")})'>✏️</div>
+        <div class="icon-btn del" title="Eliminar" onclick="delEj(${e.id},'${e.nombre}')">🗑️</div>
+      </div>
+    </div>`).join('');
+    // Actualizar select de link
+    const sel=document.getElementById('link-ej');
+    sel.innerHTML='<option value="">— Selecciona ejercicio —</option>'+d.map(e=>`<option value="${e.id}">${e.nombre}</option>`).join('');
+  }catch(e){toast('No se puede conectar al servidor','err');}
+}
+
+async function guardarEjercicio(){
+  const id=document.getElementById('ej-id').value;
+  const body={nombre:document.getElementById('ej-nombre').value.trim(),tipo:document.getElementById('ej-tipo').value.trim(),duracion_min:+document.getElementById('ej-dur').value,calorias:+document.getElementById('ej-cal').value,intensidad:+document.getElementById('ej-int').value,fuerza:+document.getElementById('ej-fuerza').value,cardio:+document.getElementById('ej-cardio').value,flexibilidad:+document.getElementById('ej-flex').value,descripcion:document.getElementById('ej-desc').value};
+  if(!body.nombre||!body.tipo){toast('Nombre y tipo son obligatorios','err');return;}
+  try{const r=await fetch(id?`${API}/ejercicios/${id}`:`${API}/ejercicios`,{method:id?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();log(d);toast(id?`✓ ${d.nombre} actualizado`:`✓ ${d.nombre} registrado`,'ok');cancelarEj();loadEjercicios();}catch(e){toast('Error al guardar','err');}
+}
+
+function editEj(e){document.getElementById('ej-id').value=e.id;document.getElementById('ej-nombre').value=e.nombre;document.getElementById('ej-tipo').value=e.tipo;document.getElementById('ej-dur').value=e.duracion_min;document.getElementById('ej-cal').value=e.calorias;document.getElementById('ej-int').value=e.intensidad;document.getElementById('ej-fuerza').value=e.fuerza;document.getElementById('ej-cardio').value=e.cardio;document.getElementById('ej-flex').value=e.flexibilidad;document.getElementById('ej-desc').value=e.descripcion||'';document.getElementById('ej-form-title').textContent='Editar Ejercicio';document.getElementById('ej-btn-txt').textContent='Actualizar Ejercicio';document.getElementById('ej-cancel').style.display='flex';window.scrollTo({top:0,behavior:'smooth'});}
+function cancelarEj(){document.getElementById('ej-id').value='';['ej-nombre','ej-tipo','ej-desc'].forEach(i=>document.getElementById(i).value='');['ej-dur','ej-cal'].forEach(i=>document.getElementById(i).value=i==='ej-dur'?30:200);['ej-int','ej-fuerza','ej-cardio','ej-flex'].forEach(i=>document.getElementById(i).value=5);document.getElementById('ej-form-title').textContent='Nuevo Ejercicio';document.getElementById('ej-btn-txt').textContent='Registrar Ejercicio';document.getElementById('ej-cancel').style.display='none';}
+async function delEj(id,nombre){if(!confirm(`¿Eliminar "${nombre}"?`))return;try{const r=await fetch(`${API}/ejercicios/${id}`,{method:'DELETE'});const d=await r.json();log(d);toast(`🗑️ ${nombre} eliminado`,'ok');loadEjercicios();}catch(e){toast('Error al eliminar','err');}}
+
+// ── RUTINAS ───────────────────────────────────────────────────────────────
+async function loadRutinas(){
+  try{const r=await fetch(`${API}/rutinas`);const d=await r.json();log(d);
+    document.getElementById('rt-count').textContent=d.length?`${d.length} rutina${d.length>1?'s':''}` :'';
+    const el=document.getElementById('rt-list');
+    if(!d.length){el.innerHTML='<div class="empty"><div class="empty-i">📋</div>No hay rutinas aún.</div>';return;}
+    el.innerHTML=d.map(r=>`<div class="card">
+      <div class="card-avatar">📋</div>
+      <div class="card-info">
+        <div class="card-name">${r.nombre}</div>
+        <div class="card-meta">🎯 ${r.objetivo} · 📅 ${r.dias_semana} días/semana</div>
+        <div class="pills">
+          ${r.ejercicios.map(e=>`<span class="pill teal">${e.nombre}</span>`).join('')||'<span style="font-size:11px;color:var(--text-dim);font-style:italic">Sin ejercicios aún</span>'}
+        </div>
+      </div>
+      <div class="card-actions">
+        <div class="icon-btn edit" title="Editar" onclick='editRt(${JSON.stringify(r).replace(/"/g,"&quot;")})'>✏️</div>
+        <div class="icon-btn del" title="Eliminar" onclick="delRt(${r.id},'${r.nombre}')">🗑️</div>
+      </div>
+    </div>`).join('');
+    // Select link
+    const sel=document.getElementById('link-rutina');
+    sel.innerHTML='<option value="">— Selecciona rutina —</option>'+d.map(r=>`<option value="${r.id}">${r.nombre}</option>`).join('');
+  }catch(e){toast('Error cargando rutinas','err');}
+}
+
+async function guardarRutina(){
+  const id=document.getElementById('rt-id').value;
+  const body={nombre:document.getElementById('rt-nombre').value.trim(),objetivo:document.getElementById('rt-obj').value,dias_semana:+document.getElementById('rt-dias').value,descripcion:document.getElementById('rt-desc').value};
+  if(!body.nombre){toast('El nombre es obligatorio','err');return;}
+  try{const r=await fetch(id?`${API}/rutinas/${id}`:`${API}/rutinas`,{method:id?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();log(d);toast(id?`✓ ${d.nombre} actualizada`:`✓ ${d.nombre} creada`,'ok');cancelarRt();loadRutinas();}catch(e){toast('Error al guardar','err');}
+}
+
+function editRt(r){document.getElementById('rt-id').value=r.id;document.getElementById('rt-nombre').value=r.nombre;document.getElementById('rt-obj').value=r.objetivo;document.getElementById('rt-dias').value=r.dias_semana;document.getElementById('rt-desc').value=r.descripcion||'';document.getElementById('rt-form-title').textContent='Editar Rutina';document.getElementById('rt-btn-txt').textContent='Actualizar Rutina';document.getElementById('rt-cancel').style.display='flex';window.scrollTo({top:0,behavior:'smooth'});}
+function cancelarRt(){document.getElementById('rt-id').value='';['rt-nombre','rt-desc'].forEach(i=>document.getElementById(i).value='');document.getElementById('rt-dias').value=3;document.getElementById('rt-obj').value='bienestar general';document.getElementById('rt-form-title').textContent='Nueva Rutina';document.getElementById('rt-btn-txt').textContent='Crear Rutina';document.getElementById('rt-cancel').style.display='none';}
+async function delRt(id,nombre){if(!confirm(`¿Eliminar rutina "${nombre}"?`))return;try{const r=await fetch(`${API}/rutinas/${id}`,{method:'DELETE'});const d=await r.json();log(d);toast(`🗑️ ${nombre} eliminada`,'ok');loadRutinas();}catch(e){toast('Error al eliminar','err');}}
+
+async function linkEjercicio(){
+  const rid=document.getElementById('link-rutina').value;
+  const eid=document.getElementById('link-ej').value;
+  if(!rid||!eid){toast('Selecciona rutina y ejercicio','err');return;}
+  try{const r=await fetch(`${API}/rutinas/${rid}/ejercicios/${eid}`,{method:'POST'});const d=await r.json();log(d);toast('✓ Ejercicio añadido a la rutina','ok');loadRutinas();}catch(e){toast('Error al vincular','err');}
+}
+
+// ── COMPARAR ──────────────────────────────────────────────────────────────
+async function loadSelectsCmp(){
+  try{const r=await fetch(`${API}/rutinas`);const d=await r.json();
+    const opts='<option value="">— Selecciona —</option>'+d.map(r=>`<option value="${r.id}">${r.nombre} (${r.objetivo})</option>`).join('');
+    document.getElementById('cmp-r1').innerHTML=opts;
+    document.getElementById('cmp-r2').innerHTML=opts;
+  }catch(e){}
+}
+
+async function comparar(){
+  const r1=document.getElementById('cmp-r1').value;
+  const r2=document.getElementById('cmp-r2').value;
+  const obj=document.getElementById('cmp-obj').value;
+  if(!r1||!r2){toast('Selecciona dos rutinas','err');return;}
+  if(r1===r2){toast('Elige dos rutinas diferentes','err');return;}
+  try{
+    const r=await fetch(`${API}/comparar?id_rutina1=${r1}&id_rutina2=${r2}&objetivo=${encodeURIComponent(obj)}`,{method:'POST'});
+    const d=await r.json();log(d);
+    const el=document.getElementById('cmp-result');
+    if(d.resultado==='EMPATE'){
+      el.innerHTML=`<div class="cmp-trophy">🤝</div><div class="cmp-label">Resultado</div><div class="cmp-winner" style="color:var(--teal)">¡EMPATE!</div><div class="cmp-summary">${d.resumen}</div>`;
+    } else {
+      el.innerHTML=`
+        <div class="cmp-trophy">🏆</div>
+        <div class="cmp-label">Rutina Recomendada para "${obj}"</div>
+        <div class="cmp-winner">${d.recomendada}</div>
+        <div class="cmp-scores">
+          <div class="sc-item"><div class="sc-lbl">${d.recomendada}</div><div class="sc-val win">${d.puntaje_recomendada.total}</div></div>
+          <div class="sc-item" style="font-size:20px;color:var(--text-dim);padding-bottom:4px">vs</div>
+          <div class="sc-item"><div class="sc-lbl">${d.descartada}</div><div class="sc-val lose">${d.puntaje_descartada.total}</div></div>
+        </div>
+        <div class="cmp-summary">${d.resumen}</div>`;
+    }
+    el.className='cmp-result show';
+  }catch(e){toast('Error al comparar','err');}
+}
+
+// Init
+checkServer();loadEjercicios();
+</script>
+</body>
+</html>
